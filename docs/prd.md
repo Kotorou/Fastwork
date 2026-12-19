@@ -40,4 +40,4 @@ Payment of scholarship money, checking availability and required hours per schol
 
 ## Links
 
-[Product Backlog board](https://github.com/users/Kotorou/projects/2) · [Notion team space](https://app.notion.com/p/261361-SD-Fastwork-42bcf33eb70d80b9bbd7f874d425702c?source=copy_link) · [GitHub repository]([add the repository link])
+[Product Backlog board](https://github.com/users/Kotorou/projects/2) · [Notion team space](https://app.notion.com/p/261361-SD-Fastwork-42bcf33eb70d80b9bbd7f874d425702c?source=copy_link) · [GitHub repository]()
