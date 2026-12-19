@@ -10,7 +10,7 @@ Last updated: 19 Dec 2026 · Owner: Product Owner · Client: Student Quality Dev
 
 | Metric | Baseline (today) | Target (Release 2) | How and when measured |
 |---|---|---|---|
-| Time for a job owner to publish a categorised job post | No central system today; estimate wait for TA | ≤ 5 min | Timed test using system timestamps from "start post" to "published", reported at the Release 1 and Release 2 reviews |
+| Time for a job owner to publish a categorised job post | No central system today; estimate time wait for TA | ≤ 5 min | Timed test using system timestamps from "start post" to "published", reported at the Release 1 and Release 2 reviews |
 | Share of confirmed hours converted to work hours by the system using the category multiplier | No feature today (done manually) | 100% | Compare system results with test cases, reported at the Release 2 review |
 | Share of skill results from works delivered to ENGiNX | 0% (no skill results sent today) | 100% | Count of skill results sent and shown in ENGiNX vs results assessed, reported at the Release 2 review |
 
