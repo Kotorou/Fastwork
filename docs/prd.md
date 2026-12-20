@@ -1,6 +1,6 @@
 # Product Requirements: Fastwork – Work-Scholarship Job Platform
 
-Last updated: 19 Dec 2026 · Owner: Product Owner · Client: Student Quality Development Unit (the course TA acts as client)
+Last updated: 19 Dec 2026 · Owner: Product Owner (Pawaris Panya) · Client: Student Quality Development Unit (the course TA acts as client)
 
 ## Product Goal
 
