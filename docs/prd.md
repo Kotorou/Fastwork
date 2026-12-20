@@ -14,8 +14,6 @@ Last updated: 19 Dec 2026 · Owner: Product Owner · Client: Student Quality Dev
 | Share of confirmed hours converted to work hours by the system using the category multiplier | No feature today (done manually) | 100% | Compare system results with test cases, reported at the Release 2 review |
 | Share of skill results from works delivered to ENGiNX | 0% (no skill results sent today) | 100% | Count of skill results sent and shown in ENGiNX vs results assessed, reported at the Release 2 review |
 
-These three metrics and their baselines are working assumptions until the lecturer confirms the figures (agreed with the TA on 19 Dec 2026).
-
 ## Releases
 
 - **Release 1** (end of Sprint 2, tag v1.0.0 on Sun 7 Feb 2027): Lecturers, staff and job posters can post a categorised High Skill job, select a student, confirm the student's logged hours (converted by the category multiplier) and assess the student's skills, and students can apply, log hours and see their results.
