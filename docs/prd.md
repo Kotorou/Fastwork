@@ -12,7 +12,7 @@ Last updated: 19 Dec 2026 · Owner: Product Owner (Pawaris Panya) · Client: Stu
 |---|---|---|---|
 | Time for a job owner to publish a categorised job post | No central system today; jobs are announced manually on social media or students ask staff directly. Time per post is not recorded. | ≤ 5 min | Timed test using system timestamps from "start post" to "published", reported at the Release 1 and Release 2 reviews |
 | Share of confirmed hours converted to work hours by the system using the category multiplier | No feature today (done manually) | 100% | Compare system results with test cases, reported at the Release 2 review |
-| Share of skill results from works delivered to ENGiNX | 0% (no skill results sent today) | 100% | Count of skill results sent and shown in ENGiNX vs results assessed, reported at the Release 2 review |
+| Share of skill results from works delivered to ENGiNX | 0% (no skill results sent today) | 100% | 100% of skill results sent to the system and show in ENGiNX, reported at the Release 2 review |
 
 ## Releases
 
