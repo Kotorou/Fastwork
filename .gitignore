@@ -1,0 +1,20 @@
+# packages
+node_modules/
+
+# build
+dist/
+*.tsbuildinfo
+
+# ค่าลับ
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
