@@ -1,24 +1,21 @@
 ```mermaid
-C4Context
-    title System Context Diagram: Fastwork
+flowchart LR
+  student["<b>Student</b><br/>[Person]"]
+  owner["<b>Job owner</b><br/>[Person]"]
+  staff["<b>Unit staff</b><br/>[Person]"]
+  coeval["<b>Co-evaluator</b><br/>[Person, Release 2]"]
 
-    Person(student, "Student", "Applies for jobs, logs hours and views results.")
-    Person(employer, "Employer", "Posts jobs, selects students, approves hours and assesses skills.")
-    Person(admin, "Admin", "Manages categories, multipliers and rubrics.")
-    Person(coEvaluator, "Co-evaluator (R2)", "Confirms students' logged work hours.")
+  sys["<b>Fastwork</b><br/>[System]<br/>Job posts, selection,<br/>work hours and<br/>skill assessment"]
 
-    System(fastwork, "Fastwork", "Manages jobs, applications, hours and skills.")
+  cmu["<b>CMU account login</b><br/>[External, Release 2]"]
+  schol["<b>Scholarship system</b><br/>[External, Release 2]"]
+  enginx["<b>ENGiNX</b><br/>[External, Release 2]"]
 
-    System_Ext(oauth, "CMU OAuth (R2)", "Authenticates users with CMU accounts.")
-    System_Ext(scholarship, "Scholarship System (R2)", "Receives approved scholarship hours.")
-    System_Ext(enginx, "ENGiNX (R2)", "Receives assessed sPLO skill results.")
-
-    Rel(student, fastwork, "Applies for jobs, logs hours and views results (R1)")
-    Rel(employer, fastwork, "Posts jobs, selects students, approves hours and assesses skills (R1)")
-    Rel(admin, fastwork, "Manages categories, multipliers and rubrics (R1)")
-
-    Rel(coEvaluator, fastwork, "Confirms logged work hours (R2)")
-    Rel(fastwork, oauth, "Authenticates users via OAuth (R2)")
-    Rel(fastwork, scholarship, "Transfers approved scholarship hours (R2)")
-    Rel(fastwork, enginx, "Transfers assessed sPLO skill results (R2)")
+  student -->|"Applications, resumes,<br/>time logs"| sys
+  owner -->|"Job posts, selections,<br/>confirmed hours, skill levels"| sys
+  staff -->|"Work categories,<br/>multipliers"| sys
+  coeval -->|"Confirmed hours"| sys
+  sys -->|"Sign-in requests"| cmu
+  sys -->|"Confirmed work hours"| schol
+  sys -->|"Skill results<br/>by sPLO code"| enginx
 ```
