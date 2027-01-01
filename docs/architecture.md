@@ -13,16 +13,21 @@ flowchart LR
   schol["<b>Scholarship system</b><br/>[External, Release 2]"]
   enginx["<b>ENGiNX</b><br/>[External, Release 2]"]
 
-  student -->|"Applications, resumes,<br/>time logs"| sys
-  owner -->|"Job posts, selections,<br/>confirmed hours, skill levels"| sys
-  staff -->|"Work categories,<br/>multipliers"| sys
-  coeval -->|"Confirmed hours"| sys
-  sys -->|"Sign-in requests"| cmu
-  sys -->|"Confirmed work hours"| schol
-  sys -->|"Skill results<br/>by sPLO code"| enginx
+  student -->|"Job applications, resumes,<br/>time logs, view results"| sys
+  owner -->|"Job posting, applicant selection,<br/>hour approval, skill assessment"| sys
+  staff -->|"Manage categories<br/>and multipliers"| sys
+
+  coeval -.->|"Confirm work hours"| sys
+  sys -.->|"Sign-in requests"| cmu
+  sys -.->|"Approved work hours"| schol
+  sys -.->|"Assessed sPLO skills"| enginx
 ```
 
+
 ## 2. Containers (C4 level 2)
+```mermaid
+## 2. Containers (C4 Level 2)
+
 ```mermaid
 flowchart LR
   student["<b>Student</b><br/>[Person]"]
@@ -30,16 +35,18 @@ flowchart LR
   staff["<b>Unit staff</b><br/>[Person]"]
 
   subgraph fw["Fastwork (Release 1)"]
-    web["<b>Web app</b><br/>[React, TypeScript, Vite]<br/>Pages for every role"]
-    api["<b>API</b><br/>[Node.js, Express, TypeScript]<br/>Business rules, access control,<br/>hour conversion"]
+    web["<b>Web app</b><br/>[React 19, TypeScript, Vite]<br/>Pages for every role"]
+    api["<b>API</b><br/>[Node.js, Express 5, TypeScript]<br/>Business rules, access control,<br/>hour conversion and skill assessment"]
     db[("<b>Database</b><br/>[PostgreSQL 17]<br/>Application data<br/>and resumes")]
   end
 
-  student -->|"Applications, time logs<br/>[HTTPS]"| web
-  owner -->|"Job posts, confirmed hours<br/>[HTTPS]"| web
-  staff -->|"Categories, multipliers<br/>[HTTPS]"| web
-  web -->|"Requests and data<br/>[HTTPS/JSON]"| api
+  student -->|"Job applications, resumes,<br/>time logs, view results<br/>[HTTPS]"| web
+  owner -->|"Job posting, applicant selection,<br/>hour approval, skill assessment<br/>[HTTPS]"| web
+  staff -->|"Manage categories,<br/>multipliers<br/>[HTTPS]"| web
+
+  web -->|"API requests and file uploads<br/>[HTTPS/JSON, multipart]"| api
   api -->|"Reads and writes<br/>[SQL]"| db
+```
 ```
 
   | Container | Technology | Responsibility | Runs on |
