@@ -52,6 +52,27 @@ flowchart LR
 
 
 
+## 3. Deployment
+
+### Staging
+The web app and API will run on Render, while PostgreSQL will run on Neon in Singapore. Requests to `/api` will be forwarded to the backend. Staging will use synthetic data only.
+
+### Production
+Production is planned to run on a faculty VM using Docker Compose behind HTTPS. This is pending confirmation (#52). Render and Neon will be used as fallback options.
+
+### CI/CD
+GitHub Actions (`.github/workflows/ci.yml`) will run secret scanning, build, lint and tests. After a successful merge to `main`, the workflow will apply database migrations, trigger deployment and check `/api/health`.
+
+### Secrets and configuration
+Staging secrets will be stored in Render environment variables and GitHub Actions secrets. Production will use protected `.env` files. Only `.env.example` will be committed to the repository.
+
+### Database backup and reset
+Staging will be reset using `npm run db:reset` with synthetic data. Production will use nightly encrypted `pg_dump` backups, retained for 14 days, with an off-site copy and a tested restoration procedure.
+
+
+
+
+
 
 
 
