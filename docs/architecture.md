@@ -134,6 +134,10 @@ erDiagram
   }
 ```
 
+Schema file: https://github.com/Kotorou/Fastwork/blob/docs/docs/db/schema.sql
+API: <path to openapi.yaml, or "No API">  
+Wireframes: <Figma link or docs/ux/>
+
 
 ## 5. Decisions
 See docs/adr/ .
