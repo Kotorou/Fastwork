@@ -26,9 +26,7 @@ flowchart LR
 
 ## 2. Containers (C4 level 2)
 ```mermaid
-## 2. Containers (C4 Level 2)
 
-```mermaid
 flowchart LR
   student["<b>Student</b><br/>[Person]"]
   owner["<b>Job owner</b><br/>[Person]"]
@@ -47,7 +45,7 @@ flowchart LR
   web -->|"API requests and file uploads<br/>[HTTPS/JSON, multipart]"| api
   api -->|"Reads and writes<br/>[SQL]"| db
 ```
-```
+
 
   | Container | Technology | Responsibility | Runs on |
 |---|---|---|---|
