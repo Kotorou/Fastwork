@@ -133,3 +133,8 @@ erDiagram
     bytea content
   }
 ```
+
+
+## 5. Decisions
+See docs/adr/ .
+
