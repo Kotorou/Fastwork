@@ -140,8 +140,8 @@ erDiagram
 ```
 
 Schema file: https://github.com/Kotorou/Fastwork/blob/docs/docs/db/schema.sql
-API: <path to openapi.yaml, or "No API">  
-Wireframes: <Figma link or docs/ux/>
+API: https://github.com/Kotorou/Fastwork/blob/docs/docs/api/openapi.yaml
+Wireframes: https://www.figma.com/design/VPxih7Jhmch5eSyoh2Rv8n/Fastwork-functional?node-id=0-1&t=DAhq0O8isiQeKd4G-1
 
 
 ## 5. Decisions
