@@ -1,0 +1,1721 @@
+openapi: 3.0.3
+info:
+  title: Fastwork API
+  version: 0.1.0
+  description: Draft of the Release 1 endpoints. All paths start with /api.
+servers:
+- url: /api
+security:
+- session: []
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Check that the API and database respond
+      description: 'Backlog items: #1'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                required:
+                - status
+      security: []
+  /auth/login:
+    post:
+      operationId: login
+      summary: Sign in with email and password and set the session cookie
+      description: 'Backlog items: #2'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+              required:
+              - email
+              - password
+  /auth/mock-login:
+    post:
+      operationId: mockLogin
+      summary: Sign in as the mock account of a role (404 when MOCK_LOGIN_ENABLED is off)
+      description: 'Backlog items: #2'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                role:
+                  type: string
+                  enum:
+                  - student
+                  - employer
+                  - admin
+              required:
+              - role
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Sign out
+      description: 'Backlog items: #2'
+      responses:
+        '204':
+          description: Done
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/me:
+    get:
+      operationId: getMe
+      summary: Get the signed-in user
+      description: 'Backlog items: #2'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /categories:
+    get:
+      operationId: listCategories
+      summary: List work categories (admin and employer)
+      description: 'Backlog items: #6, #16'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createCategory
+      summary: Create a work category (admin)
+      description: 'Backlog items: #6'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+  /categories/{categoryId}:
+    put:
+      operationId: updateCategory
+      summary: Update a work category (admin)
+      description: 'Backlog items: #6'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryInput'
+    delete:
+      operationId: deleteCategory
+      summary: Delete a work category (admin). Returns 409 CATEGORY_IN_USE when a job uses it.
+      description: 'Backlog items: #6'
+      responses:
+        '204':
+          description: Done
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /rubrics/current:
+    get:
+      operationId: getCurrentRubric
+      summary: Get the current sPLO rubric with all level descriptions
+      description: 'Backlog items: #15, #17, #23'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Rubric'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /jobs:
+    get:
+      operationId: listJobs
+      summary: List published jobs
+      description: 'Backlog items: #18'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createJob
+      summary: Create a draft job post (employer)
+      description: 'Backlog items: #16, #17, #27'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+  /jobs/{jobId}:
+    get:
+      operationId: getJob
+      summary: Get one job. A draft is visible only to its employer.
+      description: 'Backlog items: #18, #16'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      operationId: updateDraftJob
+      summary: Save changes to a draft (its employer). Returns 409 once the job is published.
+      description: 'Backlog items: #16, #17, #27'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobInput'
+  /jobs/{jobId}/publish:
+    post:
+      operationId: publishJob
+      summary: Publish a draft (its employer). Missing data returns 400 with each field, and the job stays a draft.
+      description: 'Backlog items: #16, #17'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /my/jobs:
+    get:
+      operationId: listMyJobs
+      summary: List the employer's own jobs, with applicants and logs that wait for action
+      description: 'Backlog items: #16, #22, #25'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyJob'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /my/profile:
+    get:
+      operationId: getMyProfile
+      summary: Get the student's own profile
+      description: 'Backlog items: #19'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      operationId: saveMyProfile
+      summary: Create or update the student's own profile
+      description: 'Backlog items: #19'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+  /my/resume:
+    put:
+      operationId: uploadMyResume
+      summary: Upload a resume (PDF under 5 MB). It replaces the current one for later applications.
+      description: 'Backlog items: #19'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: File is too large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: File type is not accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+  /resumes/{resumeId}:
+    get:
+      operationId: downloadResume
+      summary: Download a resume (the student, or the employer of a job it was sent to)
+      description: 'Backlog items: #19, #22, #48'
+      responses:
+        '200':
+          description: File
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: resumeId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /jobs/{jobId}/applications:
+    get:
+      operationId: listApplicants
+      summary: List applicants with answers and resumes (the job's employer)
+      description: 'Backlog items: #22, #27'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Application'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: applyToJob
+      summary: Apply with the current resume and screening answers. Returns 400 when a required answer is empty,
+        and 409 with RESUME_REQUIRED, ALREADY_APPLIED or DEADLINE_PASSED.
+      description: 'Backlog items: #20, #27'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationInput'
+  /my/applications:
+    get:
+      operationId: listMyApplications
+      summary: List the student's own applications and their status
+      description: 'Backlog items: #20, #28'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Application'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /applications/{applicationId}/decision:
+    post:
+      operationId: decideApplication
+      summary: Select or do not select a student (the job's employer). The student sees the new status in My applications.
+      description: 'Backlog items: #22, #28'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                  enum:
+                  - selected
+                  - not_selected
+              required:
+              - decision
+  /applications/{applicationId}/time-logs:
+    get:
+      operationId: listTimeLogs
+      summary: List the time logs of one job (the student or the job's employer)
+      description: 'Backlog items: #24, #25, #30'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeLog'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /applications/{applicationId}/check-in:
+    post:
+      operationId: checkIn
+      summary: Check in (the selected student). The server sets the time. Returns 409 if already checked in.
+      description: 'Backlog items: #24, #50'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeLog'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: integer
+  /time-logs/{timeLogId}/check-out:
+    post:
+      operationId: checkOut
+      summary: Check out and say what was done (the student). The status becomes waiting.
+      description: 'Backlog items: #24, #50'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeLog'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: timeLogId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                workDone:
+                  type: string
+              required:
+              - workDone
+  /time-logs/{timeLogId}:
+    put:
+      operationId: correctTimeLog
+      summary: Correct a returned log (the student). The status becomes waiting again.
+      description: 'Backlog items: #30, #50'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeLog'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: timeLogId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeLogCorrection'
+  /my/job-time-logs:
+    get:
+      operationId: listMyJobTimeLogs
+      summary: List time logs from all of the employer's jobs, waiting ones first
+      description: 'Backlog items: #25'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeLog'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /time-logs/{timeLogId}/review:
+    post:
+      operationId: reviewTimeLog
+      summary: Confirm hours, or return them with feedback (the job's employer). Confirming converts the hours.
+      description: 'Backlog items: #21, #25, #30, #50'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeLog'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: timeLogId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeLogReview'
+  /applications/{applicationId}/assessment:
+    put:
+      operationId: saveAssessment
+      summary: Save one level for every sub-criterion of a High Skill job (the job's employer). Returns 400 when
+        a level is missing, and 409 for a general job.
+      description: 'Backlog items: #23'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+        '400':
+          description: The input is not valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflicts with the current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessmentInput'
+  /my/results:
+    get:
+      operationId: listMyResults
+      summary: Get the student's work hours, feedback and skill levels for each job
+      description: 'Backlog items: #21, #26, #29'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/JobResult'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /applications/{applicationId}/results:
+    get:
+      operationId: getResults
+      summary: Get the results of one job (the student or the job's employer)
+      description: 'Backlog items: #23, #26, #29, #48'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobResult'
+        '401':
+          description: Not signed in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Not allowed for this user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: applicationId
+        in: path
+        required: true
+        schema:
+          type: integer
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: fastwork_session
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+          example: ALREADY_APPLIED
+        message:
+          type: string
+        fields:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+            required:
+            - field
+            - message
+      required:
+      - code
+      - message
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        displayName:
+          type: string
+        role:
+          type: string
+          enum:
+          - student
+          - employer
+          - admin
+      required:
+      - id
+      - displayName
+      - role
+    CategoryInput:
+      type: object
+      properties:
+        name:
+          type: string
+        jobType:
+          type: string
+          enum:
+          - high_skill
+          - general
+        maxMultiplier:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2
+        suggestedCriterionCodes:
+          type: array
+          items:
+            type: string
+            example: '2.2'
+      required:
+      - name
+      - jobType
+      - maxMultiplier
+      - suggestedCriterionCodes
+    Category:
+      allOf:
+      - $ref: '#/components/schemas/CategoryInput'
+      - type: object
+        properties:
+          id:
+            type: integer
+          usedByJobs:
+            type: integer
+        required:
+        - id
+        - usedByJobs
+    Criterion:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          example: '1.3'
+        name:
+          type: string
+        levels:
+          type: array
+          items:
+            type: object
+            properties:
+              level:
+                type: integer
+                minimum: 1
+                maximum: 4
+              name:
+                type: string
+              description:
+                type: string
+              studentDescription:
+                type: string
+            required:
+            - level
+            - name
+            - description
+            - studentDescription
+      required:
+      - id
+      - code
+      - name
+      - levels
+    Rubric:
+      type: object
+      properties:
+        version:
+          type: string
+          example: sPLO V5
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/Criterion'
+      required:
+      - version
+      - criteria
+    JobInput:
+      type: object
+      properties:
+        title:
+          type: string
+        categoryId:
+          type: integer
+        multiplier:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2
+        description:
+          type: string
+        selectionCriteria:
+          type: string
+        deadline:
+          type: string
+          format: date
+        criterionIds:
+          type: array
+          items:
+            type: integer
+        screeningQuestions:
+          type: array
+          items:
+            type: object
+            properties:
+              question:
+                type: string
+              required:
+                type: boolean
+            required:
+            - question
+            - required
+      description: A draft may leave any field out. Publishing requires title, category, multiplier, description
+        and deadline, plus at least one sub-criterion for a High Skill job.
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+        employerName:
+          type: string
+        title:
+          type: string
+        category:
+          $ref: '#/components/schemas/Category'
+        multiplier:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2
+        description:
+          type: string
+        selectionCriteria:
+          type: string
+        deadline:
+          type: string
+          format: date
+        rubricVersion:
+          type: string
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/Criterion'
+        screeningQuestions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              question:
+                type: string
+              required:
+                type: boolean
+            required:
+            - id
+            - question
+            - required
+        status:
+          type: string
+          enum:
+          - draft
+          - published
+      required:
+      - id
+      - employerName
+      - status
+      - criteria
+      - screeningQuestions
+    MyJob:
+      allOf:
+      - $ref: '#/components/schemas/Job'
+      - type: object
+        properties:
+          applicantCount:
+            type: integer
+          waitingTimeLogCount:
+            type: integer
+        required:
+        - applicantCount
+        - waitingTimeLogCount
+    ProfileInput:
+      type: object
+      properties:
+        fullName:
+          type: string
+        studentCode:
+          type: string
+        major:
+          type: string
+        skills:
+          type: string
+      required:
+      - fullName
+      - studentCode
+    Profile:
+      allOf:
+      - $ref: '#/components/schemas/ProfileInput'
+      - type: object
+        properties:
+          resumeId:
+            type: integer
+          resumeFileName:
+            type: string
+    ApplicationInput:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: integer
+              answer:
+                type: string
+            required:
+            - questionId
+            - answer
+      required:
+      - answers
+    Application:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobId:
+          type: integer
+        jobTitle:
+          type: string
+        studentName:
+          type: string
+        resumeId:
+          type: integer
+        answers:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: integer
+              answer:
+                type: string
+            required:
+            - questionId
+            - answer
+        status:
+          type: string
+          enum:
+          - submitted
+          - selected
+          - not_selected
+        submittedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - jobId
+      - jobTitle
+      - studentName
+      - resumeId
+      - status
+      - submittedAt
+    TimeLogCorrection:
+      type: object
+      properties:
+        checkIn:
+          type: string
+          format: date-time
+        checkOut:
+          type: string
+          format: date-time
+        workDone:
+          type: string
+      required:
+      - checkIn
+      - checkOut
+      - workDone
+    TimeLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        applicationId:
+          type: integer
+        jobTitle:
+          type: string
+        studentName:
+          type: string
+        checkIn:
+          type: string
+          format: date-time
+        checkOut:
+          type: string
+          format: date-time
+        workDone:
+          type: string
+        status:
+          type: string
+          enum:
+          - checked_in
+          - waiting
+          - confirmed
+          - returned
+        loggedHours:
+          type: number
+        multiplier:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2
+        workHours:
+          type: number
+        feedback:
+          type: string
+        reviewedByName:
+          type: string
+        reviewedAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - applicationId
+      - jobTitle
+      - studentName
+      - checkIn
+      - status
+      description: workHours = loggedHours x multiplier. Both are fixed when the log is confirmed.
+    TimeLogReview:
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+          - confirm
+          - return
+        feedback:
+          type: string
+      required:
+      - decision
+      description: Feedback is required when the decision is return.
+    AssessmentInput:
+      type: object
+      properties:
+        levels:
+          type: array
+          items:
+            type: object
+            properties:
+              criterionId:
+                type: integer
+              level:
+                type: integer
+                minimum: 1
+                maximum: 4
+            required:
+            - criterionId
+            - level
+        comment:
+          type: string
+      required:
+      - levels
+    Assessment:
+      allOf:
+      - $ref: '#/components/schemas/AssessmentInput'
+      - type: object
+        properties:
+          rubricVersion:
+            type: string
+          assessedByName:
+            type: string
+          assessedAt:
+            type: string
+            format: date-time
+        required:
+        - rubricVersion
+        - assessedByName
+        - assessedAt
+    JobResult:
+      type: object
+      properties:
+        applicationId:
+          type: integer
+        jobTitle:
+          type: string
+        categoryName:
+          type: string
+        confirmedHours:
+          type: number
+        multiplier:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          maximum: 2
+        workHours:
+          type: number
+        timeLogs:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeLog'
+        assessment:
+          $ref: '#/components/schemas/Assessment'
+      required:
+      - applicationId
+      - jobTitle
+      - confirmedHours
+      - multiplier
+      - workHours
+      - timeLogs
+      description: timeLogs holds confirmed logs only. assessment is left out for a general job, or before the assessment
+        is saved.
